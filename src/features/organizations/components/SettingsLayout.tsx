@@ -25,11 +25,12 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
         <NavLink to={PATHS.settingsMembers} className={linkClass}>
           Members
         </NavLink>
-        {["Billing", "Audit log"].map((label) => (
-          <span key={label} className="flex h-9 shrink-0 items-center gap-2 px-3 text-[13px] text-slate-400" aria-disabled>
-            {label} <SoonBadge />
-          </span>
-        ))}
+        <NavLink to={PATHS.settingsAuditLog} className={linkClass}>
+          Audit log
+        </NavLink>
+        <span className="flex h-9 shrink-0 items-center gap-2 px-3 text-[13px] text-slate-400" aria-disabled>
+          Billing <SoonBadge />
+        </span>
       </nav>
       <div className="min-w-0 p-5 sm:p-8">{children}</div>
     </div>

@@ -552,6 +552,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orgs/current/invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Invite
+         * @description Withdraw a pending invite (owner or admin). Its link stops working.
+         */
+        delete: operations["cancel_invite_v1_orgs_current_invites__invite_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orgs/invites/{token}": {
         parameters: {
             query?: never;
@@ -564,6 +584,26 @@ export interface paths {
          * @description Public: show invite details so the accept page can choose login or signup
          */
         get: operations["preview_organization_invite_v1_orgs_invites__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orgs/current/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Organization Activity
+         * @description Who changed what in the current organization, newest first. Owner or admin only.
+         */
+        get: operations["list_audit_logs_v1_orgs_current_audit_logs_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -641,11 +681,54 @@ export interface components {
              */
             current_password?: string | null;
         };
+        /** AuditLogListResponse */
+        AuditLogListResponse: {
+            /** Items */
+            items: components["schemas"]["AuditLogResponse"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** AuditLogResponse */
+        AuditLogResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Action */
+            action: string;
+            /** Resource Type */
+            resource_type: string;
+            /** Resource Id */
+            resource_id?: string | null;
+            /** Actor User Id */
+            actor_user_id?: string | null;
+            /** Actor Name */
+            actor_name?: string | null;
+            /** Before State */
+            before_state?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
+            /** After State */
+            after_state?: {
+                [key: string]: components["schemas"]["JsonValue"];
+            } | null;
+            /** Ip Address */
+            ip_address?: string | null;
+            /** User Agent */
+            user_agent?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        JsonValue: unknown;
         /**
          * LoginRequest
          * @description Request schema for user login.
@@ -2466,6 +2549,37 @@ export interface operations {
             };
         };
     };
+    cancel_invite_v1_orgs_current_invites__invite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     preview_organization_invite_v1_orgs_invites__token__get: {
         parameters: {
             query?: never;
@@ -2484,6 +2598,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrgInvitePreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_audit_logs_v1_orgs_current_audit_logs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description next_cursor from the previous page */
+                cursor?: string | null;
+                /** @description e.g. org.deleted */
+                action?: string | null;
+                actor_user_id?: string | null;
+            };
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogListResponse"];
                 };
             };
             /** @description Validation Error */

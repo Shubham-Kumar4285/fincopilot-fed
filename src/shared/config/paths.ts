@@ -9,6 +9,7 @@ export const PATHS = {
   dashboard: "/app",
   settingsGeneral: "/app/settings/general",
   settingsMembers: "/app/settings/members",
+  settingsAuditLog: "/app/settings/audit-log",
   profile: "/app/profile",
 } as const;
 

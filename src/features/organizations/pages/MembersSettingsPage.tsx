@@ -23,7 +23,8 @@ import {
   useSwitchOrg,
   useUpdateMemberRoleMutation,
 } from "../api";
-import type { OrgMember } from "../api";
+import type { OrgInvite, OrgMember } from "../api";
+import { CancelInviteDialog } from "../components/CancelInviteDialog";
 import { InviteMemberDialog } from "../components/InviteMemberDialog";
 import { MembersTable } from "../components/MembersTable";
 import { RemoveMemberDialog } from "../components/RemoveMemberDialog";
@@ -58,6 +59,7 @@ export function MembersSettingsPage() {
   const invites = usePendingInvitesQuery({ enabled: isAdmin });
   const [inviteOpen, setInviteOpen] = useState(false);
   const [toRemove, setToRemove] = useState<OrgMember | null>(null);
+  const [toCancel, setToCancel] = useState<OrgInvite | null>(null);
   const reinvite = useCreateInviteMutation();
   const toast = useToast();
 
@@ -106,6 +108,7 @@ export function MembersSettingsPage() {
               canManage={isAdmin}
               onRemove={setToRemove}
               onTransfer={setToTransfer}
+              onCancelInvite={setToCancel}
               changingRoleFor={changeRole.isPending ? changeRole.variables.userId : undefined}
               onChangeRole={(member, role) => {
                 const name = member.full_name ?? member.email ?? "Member";
@@ -162,6 +165,13 @@ export function MembersSettingsPage() {
         orgName={orgName}
         onClose={() => {
           setToTransfer(null);
+        }}
+      />
+      <CancelInviteDialog
+        invite={toCancel}
+        orgName={orgName}
+        onClose={() => {
+          setToCancel(null);
         }}
       />
       <RemoveMemberDialog

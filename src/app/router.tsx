@@ -79,6 +79,11 @@ export const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import("@/features/organizations/pages/MembersSettingsPage")).MembersSettingsPage }),
                   },
                   {
+                    path: PATHS.settingsAuditLog,
+                    handle: { title: "Settings" },
+                    lazy: async () => ({ Component: (await import("@/features/audit/pages/AuditLogPage")).AuditLogPage }),
+                  },
+                  {
                     path: PATHS.profile,
                     handle: { title: "Profile & security" },
                     lazy: async () => ({ Component: (await import("@/features/users/pages/ProfilePage")).ProfilePage }),

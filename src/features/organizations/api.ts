@@ -43,6 +43,7 @@ const getMembers = () => api.get<Schema<"OrgMemberListResponse">>("/orgs/current
 const getPendingInvites = () => api.get<OrgInvite[]>("/orgs/current/invites");
 const createInvite = (input: InviteInput) =>
   api.post<OrgInvite>("/orgs/current/invites", input satisfies Schema<"OrgInviteCreate">);
+const cancelInvite = (inviteId: string) => api.delete(`/orgs/current/invites/${encodeURIComponent(inviteId)}`);
 const removeMember = (userId: string) => api.delete(`/orgs/current/members/${encodeURIComponent(userId)}`);
 const updateMemberRole = ({ userId, role }: { userId: string; role: Schema<"OrgMemberUpdateRole">["role"] }) =>
   api.patch<OrgMember>(
@@ -171,6 +172,15 @@ export function useCreateInviteMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createInvite,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: orgKeys.invites }),
+  });
+}
+
+/** Owner/admin withdraws a pending invite; its email link stops working. */
+export function useCancelInviteMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: cancelInvite,
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: orgKeys.invites }),
   });
 }

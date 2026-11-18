@@ -32,6 +32,8 @@ interface MembersTableProps {
   onReinvite: (invite: OrgInvite) => void;
   /** Email currently being re-invited. */
   reinvitingEmail?: string;
+  /** Withdraw an invite nobody has answered yet. */
+  onCancelInvite: (invite: OrgInvite) => void;
 }
 
 const th = "h-10 px-4 text-left text-[11px] font-semibold tracking-wide text-secondary uppercase";
@@ -49,6 +51,7 @@ export function MembersTable({
   changingRoleFor,
   onReinvite,
   reinvitingEmail,
+  onCancelInvite,
 }: MembersTableProps) {
   return (
     <div className="overflow-x-auto">
@@ -168,9 +171,16 @@ export function MembersTable({
                       {reinvitingEmail === invite.email ? "Sending…" : "Invite again"}
                     </button>
                   ) : (
-                    <span className="text-xs text-slate-400" title="Revoking invites is coming soon">
-                      Revoke · Soon
-                    </span>
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-danger hover:underline"
+                      aria-label={`Cancel invite for ${invite.email}`}
+                      onClick={() => {
+                        onCancelInvite(invite);
+                      }}
+                    >
+                      Cancel invite
+                    </button>
                   )}
                 </td>
               )}
