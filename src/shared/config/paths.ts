@@ -11,6 +11,8 @@ export const PATHS = {
   settingsMembers: "/app/settings/members",
   settingsAuditLog: "/app/settings/audit-log",
   profile: "/app/profile",
+  documents: "/app/documents",
+  document: "/app/documents/:documentId",
 } as const;
 
 export type AppPath = (typeof PATHS)[keyof typeof PATHS];
@@ -30,4 +32,9 @@ export function safeNextPath(next: string | null, fallback: AppPath = PATHS.dash
 /** Appends `?next=` when present: `withNext("/login", "/app")` → "/login?next=%2Fapp". */
 export function withNext(path: string, next: string | null | undefined): string {
   return next ? `${path}?next=${encodeURIComponent(next)}` : path;
+}
+
+/** `documentPath("abc")` → "/app/documents/abc". */
+export function documentPath(documentId: string): string {
+  return PATHS.document.replace(":documentId", encodeURIComponent(documentId));
 }

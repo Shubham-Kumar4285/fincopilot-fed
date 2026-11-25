@@ -120,3 +120,57 @@ export function endSession(reason: SessionEndReason): void {
   tokenStore.clear();
   config.onSessionExpired(reason);
 }
+
+/** A presigned upload target from the API (`upload.url` + `upload.fields`). */
+export interface StorageUploadTarget {
+  url: string;
+  fields: Record<string, string>;
+}
+
+export interface StorageUploadOptions {
+  /** 0..1 as bytes go out. */
+  onProgress?: (fraction: number) => void;
+  signal?: AbortSignal;
+}
+
+/**
+ * Upload a file straight from the browser to object storage with a presigned POST.
+ * This is not our API: no Authorization/X-Org-Id headers and no cookies are sent; the signed form
+ * fields are the authorization, and they pin the key, type and exact size. XHR (not fetch) because
+ * fetch can't report upload progress.
+ */
+export function uploadToStorage(
+  target: StorageUploadTarget,
+  file: Blob,
+  options: StorageUploadOptions = {},
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries(target.fields)) form.append(name, value);
+    form.append("file", file); // must be the last field for S3-style POST policies
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", target.url);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) options.onProgress?.(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        options.onProgress?.(1);
+        resolve();
+      } else {
+        reject(new ApiError("The file couldn't be uploaded. Try again.", xhr.status));
+      }
+    };
+    xhr.onerror = () => {
+      reject(new ApiError("Can't reach file storage. Check your connection and try again.", 0));
+    };
+    xhr.onabort = () => {
+      reject(new DOMException("Upload cancelled", "AbortError"));
+    };
+    options.signal?.addEventListener("abort", () => {
+      xhr.abort();
+    }, { once: true });
+    xhr.send(form);
+  });
+}

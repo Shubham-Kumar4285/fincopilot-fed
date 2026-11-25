@@ -612,6 +612,189 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/files/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a File Upload
+         * @description Register a file and get a short-lived URL to upload it directly to storage (PDF, JPEG, PNG or WebP, exact size, max 10 MB).
+         */
+        post: operations["create_upload_url_v1_files_upload_url_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{file_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a File Upload
+         * @description Call after uploading. Verifies the stored file's real type and size. 409 if it hasn't arrived yet, 422 if it was rejected.
+         */
+        post: operations["confirm_upload_v1_files__file_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get File Details */
+        get: operations["get_file_v1_files__file_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a File
+         * @description Uploader or an org admin. The stored object is removed in the background.
+         */
+        delete: operations["delete_file_v1_files__file_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/files/{file_id}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a File Download URL
+         * @description A link valid for a few minutes. attachment=true makes browsers download instead of preview.
+         */
+        get: operations["get_download_url_v1_files__file_id__download_url_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Documents
+         * @description Newest first. Filter by status and creation time.
+         */
+        get: operations["list_documents_v1_documents_get"];
+        put?: never;
+        /**
+         * Process an Uploaded Document
+         * @description Queue extraction for a confirmed upload. Poll GET /documents/{id} for the result.
+         */
+        post: operations["create_document_v1_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a Document */
+        get: operations["get_document_v1_documents__document_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a Document
+         * @description Uploader or admin, before confirmation. Its file is deleted too.
+         */
+        delete: operations["delete_document_v1_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents/{document_id}/extraction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Correct Extracted Fields
+         * @description Only the fields sent change. Saved as a new version and re-checked.
+         */
+        patch: operations["update_extraction_v1_documents__document_id__extraction_patch"];
+        trace?: never;
+    };
+    "/v1/documents/{document_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a Document
+         * @description Locks the reviewed fields. Needs a document date and a total.
+         */
+        post: operations["confirm_document_v1_documents__document_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents/{document_id}/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Extraction Again */
+        post: operations["reprocess_document_v1_documents__document_id__reprocess_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -723,12 +906,292 @@ export interface components {
             /** User Agent */
             user_agent?: string | null;
         };
+        /** DocumentCreate */
+        DocumentCreate: {
+            /**
+             * File Id
+             * Format: uuid
+             * @description A file uploaded and confirmed through /v1/files
+             */
+            file_id: string;
+        };
+        /** DocumentListResponse */
+        DocumentListResponse: {
+            /** Items */
+            items: components["schemas"]["DocumentResponse"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** DocumentResponse */
+        DocumentResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "processing" | "needs_review" | "confirmed" | "failed";
+            /** Failure Code */
+            failure_code?: string | null;
+            /** Failure Detail */
+            failure_detail?: string | null;
+            file: components["schemas"]["FileResponse"];
+            /** Created By */
+            created_by?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Confirmed By */
+            confirmed_by?: string | null;
+            /** Confirmed At */
+            confirmed_at?: string | null;
+            /**
+             * Needs Attention
+             * @description Fields marked warning or missing in the current extraction
+             * @default 0
+             */
+            needs_attention: number;
+            extraction?: components["schemas"]["ExtractionResponse"] | null;
+            /**
+             * Pages
+             * @description Only on single-document responses
+             */
+            pages?: components["schemas"]["PagePreview"][];
+        };
+        /** DownloadUrlResponse */
+        DownloadUrlResponse: {
+            /** Url */
+            url: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
+        /** ExtractionResponse */
+        ExtractionResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Source */
+            source: string;
+            /** Provider */
+            provider?: string | null;
+            /** Model */
+            model?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by?: string | null;
+            /** Document Type */
+            document_type?: string | null;
+            /** Vendor Name */
+            vendor_name?: string | null;
+            /** Vendor Gstin */
+            vendor_gstin?: string | null;
+            /** Buyer Gstin */
+            buyer_gstin?: string | null;
+            /** Invoice Number */
+            invoice_number?: string | null;
+            /** Document Date */
+            document_date?: string | null;
+            /** Place Of Supply */
+            place_of_supply?: string | null;
+            /** Currency */
+            currency: string;
+            /** Subtotal */
+            subtotal?: string | null;
+            /** Cgst */
+            cgst?: string | null;
+            /** Sgst */
+            sgst?: string | null;
+            /** Igst */
+            igst?: string | null;
+            /** Cess */
+            cess?: string | null;
+            /** Total */
+            total?: string | null;
+            /** Line Items */
+            line_items?: Record<string, never>[] | null;
+            /**
+             * Field Status
+             * @default {}
+             */
+            field_status: {
+                [key: string]: components["schemas"]["FieldStatus"];
+            };
+            /**
+             * Field Evidence
+             * @default {}
+             */
+            field_evidence: {
+                [key: string]: components["schemas"]["FieldEvidence"];
+            };
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+            /** Text Source */
+            text_source?: string | null;
+            /** Ocr Confidence */
+            ocr_confidence?: string | null;
+            /**
+             * Has Einvoice Qr
+             * @default false
+             */
+            has_einvoice_qr: boolean;
+        };
+        /**
+         * ExtractionUpdate
+         * @description Corrections from the review screen. Only the fields sent are changed; send null to clear one.
+         */
+        ExtractionUpdate: {
+            /** Document Type */
+            document_type?: ("invoice" | "receipt" | "bill" | "other") | null;
+            /** Vendor Name */
+            vendor_name?: string | null;
+            /** Vendor Gstin */
+            vendor_gstin?: string | null;
+            /** Buyer Gstin */
+            buyer_gstin?: string | null;
+            /** Invoice Number */
+            invoice_number?: string | null;
+            /** Document Date */
+            document_date?: string | null;
+            /** Place Of Supply */
+            place_of_supply?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Subtotal */
+            subtotal?: number | string | null;
+            /** Cgst */
+            cgst?: number | string | null;
+            /** Sgst */
+            sgst?: number | string | null;
+            /** Igst */
+            igst?: number | string | null;
+            /** Cess */
+            cess?: number | string | null;
+            /** Total */
+            total?: number | string | null;
+            /** Line Items */
+            line_items?: components["schemas"]["LineItem"][] | null;
+        };
+        /** FieldEvidence */
+        FieldEvidence: {
+            /** Text */
+            text: string;
+            /** Page */
+            page: number;
+            /** Bbox */
+            bbox?: number[] | null;
+        };
+        /** FieldStatus */
+        FieldStatus: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified" | "warning" | "missing" | "empty";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /** Source */
+            source?: string | null;
+        };
+        /** FileResponse */
+        FileResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Filename */
+            filename: string;
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Purpose */
+            purpose: string;
+            /** Status */
+            status: string;
+            /** Rejection Reason */
+            rejection_reason?: string | null;
+            /** Uploaded By */
+            uploaded_by?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Uploaded At */
+            uploaded_at?: string | null;
+        };
+        /**
+         * FileUploadRequest
+         * @description Ask for an upload URL. The real type and size are verified again when the upload is confirmed.
+         */
+        FileUploadRequest: {
+            /**
+             * Filename
+             * @description Shown to users; never used as a storage path
+             */
+            filename: string;
+            /**
+             * Content Type
+             * @enum {string}
+             */
+            content_type: "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
+            /**
+             * Size Bytes
+             * @description Exact size of the file
+             */
+            size_bytes: number;
+            /**
+             * Purpose
+             * @default document
+             * @constant
+             */
+            purpose: "document";
+        };
+        /** FileUploadResponse */
+        FileUploadResponse: {
+            file: components["schemas"]["FileResponse"];
+            upload: components["schemas"]["PresignedUploadResponse"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
         JsonValue: unknown;
+        /** LineItem */
+        LineItem: {
+            /** Description */
+            description: string;
+            /** Hsn Sac */
+            hsn_sac?: string | null;
+            /** Quantity */
+            quantity?: number | string | null;
+            /** Unit Price */
+            unit_price?: number | string | null;
+            /** Amount */
+            amount?: number | string | null;
+        };
         /**
          * LoginRequest
          * @description Request schema for user login.
@@ -1263,6 +1726,25 @@ export interface components {
             /** @description The previous owner's role after the transfer (admin) */
             your_role: components["schemas"]["OrgMemberRole"];
         };
+        /**
+         * PagePreview
+         * @description A page image; field_evidence bboxes are fractions of this image's width/height.
+         */
+        PagePreview: {
+            /** Page */
+            page: number;
+            /** Url */
+            url: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
         /** PasswordChangeCodeResponse */
         PasswordChangeCodeResponse: {
             /**
@@ -1368,6 +1850,23 @@ export interface components {
          * @enum {string}
          */
         PlanTier: "free" | "solo" | "team" | "agency";
+        /**
+         * PresignedUploadResponse
+         * @description POST a multipart form to `url`: every entry of `fields`, then the file as the last field named `file`.
+         */
+        PresignedUploadResponse: {
+            /** Url */
+            url: string;
+            /** Fields */
+            fields: {
+                [key: string]: string;
+            };
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
         /**
          * RefreshTokenResponse
          * @description Response schema for token refresh.
@@ -2636,6 +3135,412 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditLogListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_upload_url_v1_files_upload_url_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileUploadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_upload_v1_files__file_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_file_v1_files__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_file_v1_files__file_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_download_url_v1_files__file_id__download_url_get: {
+        parameters: {
+            query?: {
+                attachment?: boolean;
+            };
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DownloadUrlResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_documents_v1_documents_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+                status?: ("pending" | "processing" | "needs_review" | "confirmed" | "failed") | null;
+                created_from?: string | null;
+                created_to?: string | null;
+            };
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_document_v1_documents_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_v1_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_document_v1_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_extraction_v1_documents__document_id__extraction_patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtractionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_document_v1_documents__document_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reprocess_document_v1_documents__document_id__reprocess_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Org-Id"?: string | null;
+            };
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
                 };
             };
             /** @description Validation Error */

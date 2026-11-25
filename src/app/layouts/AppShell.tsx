@@ -24,7 +24,6 @@ import { Avatar } from "@/shared/ui/Avatar";
 import { SoonBadge } from "@/shared/ui/SoonBadge";
 
 const SOON_ITEMS = [
-  { icon: FileText, label: "Documents" },
   { icon: ReceiptText, label: "Invoices" },
   { icon: CircleDollarSign, label: "Transactions" },
   { icon: BarChart3, label: "Reports" },
@@ -112,6 +111,9 @@ export function AppShell() {
         <nav className="flex flex-col gap-0.5 px-2.5 py-3.5" aria-label="Main">
           <NavLink to={PATHS.dashboard} end className={navClass} onClick={closeDrawer}>
             <LayoutDashboard size={16} aria-hidden /> Dashboard
+          </NavLink>
+          <NavLink to={PATHS.documents} className={navClass} onClick={closeDrawer}>
+            <FileText size={16} aria-hidden /> Documents
           </NavLink>
           {SOON_ITEMS.map(({ icon: Icon, label }) => (
             <span key={label} className="flex h-9 items-center gap-2.5 px-2.5 text-[13px] text-slate-400" aria-disabled>

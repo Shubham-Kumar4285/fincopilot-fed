@@ -1,3 +1,4 @@
+import { useDocumentsQuery } from "@/features/documents";
 import {
   PendingInvitesBanner,
   useCurrentOrgQuery,
@@ -14,6 +15,8 @@ export function DashboardPage() {
   const members = useMembersQuery();
   const { isAdmin } = useMyRole();
   const invites = usePendingInvitesQuery({ enabled: isAdmin });
+  const documents = useDocumentsQuery(undefined);
+  const hasDocuments = (documents.data?.pages[0]?.items.length ?? 0) > 0;
   const hasTeammates = (members.data?.total ?? 0) > 1 || (invites.data ?? []).some((invite) => !invite.declined_at);
 
   return (
@@ -21,8 +24,12 @@ export function DashboardPage() {
       <div className="lg:col-span-2 empty:hidden">
         <PendingInvitesBanner />
       </div>
-      <EmptyDocuments />
-      <SetupChecklist orgName={org.data?.name ?? "your workspace"} hasTeammates={hasTeammates} />
+      <EmptyDocuments hasDocuments={hasDocuments} />
+      <SetupChecklist
+        orgName={org.data?.name ?? "your workspace"}
+        hasTeammates={hasTeammates}
+        hasDocuments={hasDocuments}
+      />
     </div>
   );
 }

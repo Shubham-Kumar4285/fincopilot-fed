@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatDateTime } from "./date";
+import { formatCalendarDate, formatDate, formatDateTime } from "./date";
 
 describe("formatDate", () => {
   it("formats an ISO timestamp as day, short month and year", () => {
@@ -20,5 +20,17 @@ describe("formatDateTime", () => {
 
   it("returns unparseable input unchanged", () => {
     expect(formatDateTime("")).toBe("");
+  });
+});
+
+describe("formatCalendarDate", () => {
+  it("formats a business date without shifting it by time zone", () => {
+    expect(formatCalendarDate("2026-11-08")).toBe("8 Nov 2026");
+    expect(formatCalendarDate("2026-01-01")).toBe("1 Jan 2026");
+  });
+
+  it("shows a dash for empty values and leaves other text unchanged", () => {
+    expect(formatCalendarDate(null)).toBe("—");
+    expect(formatCalendarDate("08/11/2026")).toBe("08/11/2026");
   });
 });

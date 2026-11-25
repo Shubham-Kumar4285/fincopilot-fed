@@ -20,3 +20,17 @@ export function formatDateTime(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? iso : DATE_TIME.format(date);
 }
+
+const CALENDAR_DATE = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/**
+ * A business date without a time ("2026-11-08", e.g. an invoice date) → "8 Nov 2026". Formatted in
+ * UTC on purpose: the date must read the same in every time zone, never shift by a day.
+ */
+export function formatCalendarDate(value: string | null | undefined): string {
+  if (!value) return "—";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return value;
+  const [, year, month, day] = match;
+  return CALENDAR_DATE.format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))));
+}

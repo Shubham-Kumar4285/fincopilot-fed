@@ -3,17 +3,21 @@ import { Link } from "react-router-dom";
 
 import { PATHS } from "@/shared/config/paths";
 import { cn } from "@/shared/lib/cn";
-import { SoonBadge } from "@/shared/ui/SoonBadge";
 
 interface Step {
   title: string;
   description: string;
   done: boolean;
   action?: { label: string; to: string };
-  soon?: boolean;
 }
 
-export function SetupChecklist({ orgName, hasTeammates }: { orgName: string; hasTeammates: boolean }) {
+interface SetupChecklistProps {
+  orgName: string;
+  hasTeammates: boolean;
+  hasDocuments: boolean;
+}
+
+export function SetupChecklist({ orgName, hasTeammates, hasDocuments }: SetupChecklistProps) {
   const steps: Step[] = [
     { title: "Workspace created", description: "Your defaults are saved.", done: true },
     {
@@ -22,7 +26,12 @@ export function SetupChecklist({ orgName, hasTeammates }: { orgName: string; has
       done: hasTeammates,
       action: { label: "Invite", to: PATHS.settingsMembers },
     },
-    { title: "Upload a document", description: "Available soon.", done: false, soon: true },
+    {
+      title: "Upload a document",
+      description: "An invoice or receipt, PDF or photo.",
+      done: hasDocuments,
+      action: { label: "Upload", to: PATHS.documents },
+    },
   ];
   const doneCount = steps.filter((step) => step.done).length;
 
@@ -63,7 +72,6 @@ export function SetupChecklist({ orgName, hasTeammates }: { orgName: string; has
               <strong className={cn("text-[13px]", step.done && "text-secondary line-through")}>{step.title}</strong>
               <small className="text-xs text-secondary">{step.description}</small>
             </div>
-            {step.soon && <SoonBadge />}
             {!step.done && step.action && (
               <Link to={step.action.to} className="text-xs font-semibold text-accent-hover hover:underline">
                 {step.action.label}

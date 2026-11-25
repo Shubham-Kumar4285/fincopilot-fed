@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { API, apiError, server, tokenResponse } from "@/test/server";
 
-import { api, configureClient, endSession } from "./client";
+import { api, configureClient, endSession, uploadToStorage } from "./client";
 import { ApiError, fieldErrors } from "./errors";
 import { tokenStore } from "./token-store";
 
@@ -140,5 +140,48 @@ describe("api client", () => {
 
     expect(tokenStore.get()).toBeNull();
     expect(onSessionExpired).toHaveBeenCalledWith("account_deleted");
+  });
+});
+
+describe("uploadToStorage", () => {
+  const STORAGE = "http://storage.test/bucket";
+  const target = { url: STORAGE, fields: { key: "org/1/abc", "Content-Type": "application/pdf", policy: "p" } };
+  // Progress listeners make browsers preflight the upload, so storage must answer CORS (RustFS does).
+  const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST" };
+  const preflight = http.options(STORAGE, () => new HttpResponse(null, { status: 204, headers: CORS }));
+
+  it("posts the signed fields first and the file last, without our auth headers", async () => {
+    tokenStore.set("secret-token");
+    let names: string[] = [];
+    let authorization: string | null = "unset";
+    server.use(
+      preflight,
+      http.post(STORAGE, async ({ request }) => {
+        authorization = request.headers.get("authorization");
+        names = [...(await request.formData()).keys()];
+        return new HttpResponse(null, { status: 204, headers: CORS });
+      }),
+    );
+    const progress: number[] = [];
+
+    await uploadToStorage(target, new Blob(["%PDF-1.7"], { type: "application/pdf" }), {
+      onProgress: (fraction) => progress.push(fraction),
+    });
+
+    expect(names).toEqual(["key", "Content-Type", "policy", "file"]);
+    expect(authorization).toBeNull();
+    expect(progress.at(-1)).toBe(1);
+  });
+
+  it("turns a refused upload into ApiError", async () => {
+    server.use(
+      preflight,
+      http.post(STORAGE, () => new HttpResponse("<Error>EntityTooLarge</Error>", { status: 400, headers: CORS })),
+    );
+
+    const error = await uploadToStorage(target, new Blob(["x"])).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 400, message: "The file couldn't be uploaded. Try again." });
   });
 });

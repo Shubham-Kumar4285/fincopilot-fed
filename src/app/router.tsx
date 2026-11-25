@@ -69,6 +69,16 @@ export const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import("@/features/dashboard/pages/DashboardPage")).DashboardPage }),
                   },
                   {
+                    path: PATHS.documents,
+                    handle: { title: "Documents" },
+                    lazy: async () => ({ Component: (await import("@/features/documents/pages/DocumentsPage")).DocumentsPage }),
+                  },
+                  {
+                    path: PATHS.document,
+                    handle: { title: "Review document" },
+                    lazy: async () => ({ Component: (await import("@/features/documents/pages/DocumentReviewPage")).DocumentReviewPage }),
+                  },
+                  {
                     path: PATHS.settingsGeneral,
                     handle: { title: "Settings" },
                     lazy: async () => ({ Component: (await import("@/features/organizations/pages/GeneralSettingsPage")).GeneralSettingsPage }),
