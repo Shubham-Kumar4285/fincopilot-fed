@@ -34,3 +34,18 @@ export function formatCalendarDate(value: string | null | undefined): string {
   const [, year, month, day] = match;
   return CALENDAR_DATE.format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))));
 }
+
+/** "2026-02-28" → true; "2026-02-30", "28-02-2026", "" → false. A real calendar date in ISO form. */
+export function isIsoDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [, y, m, d] = match.map(Number);
+  const date = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === (m ?? 1) - 1 && date.getUTCDate() === d;
+}
+
+/** Today's date on this device, as an ISO business date ("2026-12-03"), for date inputs. */
+export function todayIsoDate(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}

@@ -13,6 +13,11 @@ export const PATHS = {
   profile: "/app/profile",
   documents: "/app/documents",
   document: "/app/documents/:documentId",
+  clients: "/app/clients",
+  invoices: "/app/invoices",
+  newInvoice: "/app/invoices/new",
+  invoice: "/app/invoices/:invoiceId",
+  transactions: "/app/transactions",
 } as const;
 
 export type AppPath = (typeof PATHS)[keyof typeof PATHS];
@@ -37,4 +42,9 @@ export function withNext(path: string, next: string | null | undefined): string 
 /** `documentPath("abc")` → "/app/documents/abc". */
 export function documentPath(documentId: string): string {
   return PATHS.document.replace(":documentId", encodeURIComponent(documentId));
+}
+
+/** `invoicePath("abc")` → "/app/invoices/abc". */
+export function invoicePath(invoiceId: string): string {
+  return PATHS.invoice.replace(":invoiceId", encodeURIComponent(invoiceId));
 }

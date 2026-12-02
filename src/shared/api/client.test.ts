@@ -31,6 +31,21 @@ describe("api client", () => {
     expect(fieldErrors(error)).toEqual({ email: "value is not a valid email address" });
   });
 
+  it("sends Idempotency-Key only when one is given", async () => {
+    const seen: (string | null)[] = [];
+    server.use(
+      http.post(`${API}/thing`, ({ request }) => {
+        seen.push(request.headers.get("Idempotency-Key"));
+        return HttpResponse.json({});
+      }),
+    );
+
+    await api.post("/thing", {}, { idempotencyKey: "key-123" });
+    await api.post("/thing", {});
+
+    expect(seen).toEqual(["key-123", null]);
+  });
+
   it("turns a network failure into ApiError with status 0", async () => {
     server.use(http.get(`${API}/thing`, () => HttpResponse.error()));
 

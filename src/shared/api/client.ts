@@ -19,6 +19,8 @@ export interface RequestOptions {
   skipAuth?: boolean;
   /** Don't attempt a refresh on 401 (auth endpoints themselves). */
   skipRefresh?: boolean;
+  /** Sent as `Idempotency-Key`: a retried request with the same key is applied only once by the server. */
+  idempotencyKey?: string;
   signal?: AbortSignal;
 }
 
@@ -47,6 +49,7 @@ async function send(method: Method, path: string, body: unknown, opts: RequestOp
   const token = tokenStore.get();
   if (token && !opts.skipAuth) headers.Authorization = `Bearer ${token}`;
   if (activeOrgId) headers["X-Org-Id"] = activeOrgId;
+  if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
 
   try {
     return await fetch(`${env.VITE_API_URL}${path}`, {

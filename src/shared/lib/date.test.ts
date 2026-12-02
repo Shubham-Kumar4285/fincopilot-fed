@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatCalendarDate, formatDate, formatDateTime } from "./date";
+import { formatCalendarDate, formatDate, formatDateTime, isIsoDate, todayIsoDate } from "./date";
 
 describe("formatDate", () => {
   it("formats an ISO timestamp as day, short month and year", () => {
@@ -32,5 +32,23 @@ describe("formatCalendarDate", () => {
   it("shows a dash for empty values and leaves other text unchanged", () => {
     expect(formatCalendarDate(null)).toBe("—");
     expect(formatCalendarDate("08/11/2026")).toBe("08/11/2026");
+  });
+});
+
+describe("isIsoDate", () => {
+  it("accepts real calendar dates only", () => {
+    expect(isIsoDate("2026-02-28")).toBe(true);
+    expect(isIsoDate("2028-02-29")).toBe(true);
+    expect(isIsoDate("2026-02-29")).toBe(false);
+    expect(isIsoDate("2026-13-01")).toBe(false);
+    expect(isIsoDate("28-02-2026")).toBe(false);
+    expect(isIsoDate("")).toBe(false);
+  });
+});
+
+describe("todayIsoDate", () => {
+  it("formats the local calendar date with zero padding", () => {
+    expect(todayIsoDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+    expect(todayIsoDate(new Date(2026, 11, 31, 0, 1))).toBe("2026-12-31");
   });
 });

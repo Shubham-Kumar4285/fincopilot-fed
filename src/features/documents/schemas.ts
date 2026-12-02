@@ -5,7 +5,8 @@
  */
 import { z } from "zod";
 
-import { MONEY_INPUT } from "@/shared/lib/money";
+import { isIsoDate } from "@/shared/lib/date";
+import { isMoneyInput, MONEY_INPUT } from "@/shared/lib/money";
 
 export const GSTIN_PATTERN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 export const DOCUMENT_TYPES = ["invoice", "receipt", "bill", "other"] as const;
@@ -22,19 +23,12 @@ const amount = z
   .string()
   .trim()
   .refine((value) => value === "" || MONEY_INPUT.test(value), "Enter an amount like 1180.50.")
-  .refine((value) => (value.replace(/[₹,\s]/g, "").split(".")[0]?.length ?? 0) <= 12, "Amount is too large.");
+  .refine((value) => value === "" || !MONEY_INPUT.test(value) || isMoneyInput(value), "Amount is too large.");
 
 const isoDate = z
   .string()
   .trim()
-  .refine((value) => {
-    if (value === "") return true;
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-    if (!match) return false;
-    const [, y, m, d] = match.map(Number);
-    const date = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1));
-    return date.getUTCFullYear() === y && date.getUTCMonth() === (m ?? 1) - 1 && date.getUTCDate() === d;
-  }, "Enter a valid date.");
+  .refine((value) => value === "" || isIsoDate(value), "Enter a valid date.");
 
 export const extractionFormSchema = z.object({
   document_type: z.enum(DOCUMENT_TYPES),

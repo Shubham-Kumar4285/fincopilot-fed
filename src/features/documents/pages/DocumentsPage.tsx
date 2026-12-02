@@ -1,9 +1,9 @@
+import { FilterTabs } from "@/shared/ui/FilterTabs";
 import { PageHeader } from "@/shared/ui/PageHeader";
 
 import { DocumentList } from "../components/DocumentList";
-import { StatusFilter } from "../components/StatusFilter";
 import { UploadDropzone } from "../components/UploadDropzone";
-import { useStatusFilter } from "../use-status-filter";
+import { STATUS_FILTERS, useStatusFilter } from "../use-status-filter";
 
 export function DocumentsPage() {
   const status = useStatusFilter();
@@ -16,7 +16,7 @@ export function DocumentsPage() {
       />
       <UploadDropzone />
       <section className="min-h-[300px] overflow-hidden rounded-card border border-line bg-surface" aria-label="Your documents">
-        <StatusFilter />
+        <FilterTabs label="Filter documents" param="status" options={STATUS_FILTERS} />
         <DocumentList status={status} />
       </section>
     </div>

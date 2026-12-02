@@ -79,6 +79,31 @@ export const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import("@/features/documents/pages/DocumentReviewPage")).DocumentReviewPage }),
                   },
                   {
+                    path: PATHS.invoices,
+                    handle: { title: "Invoices" },
+                    lazy: async () => ({ Component: (await import("@/features/invoices/pages/InvoicesPage")).InvoicesPage }),
+                  },
+                  {
+                    path: PATHS.newInvoice,
+                    handle: { title: "New invoice" },
+                    lazy: async () => ({ Component: (await import("@/features/invoices/pages/NewInvoicePage")).NewInvoicePage }),
+                  },
+                  {
+                    path: PATHS.invoice,
+                    handle: { title: "Invoice" },
+                    lazy: async () => ({ Component: (await import("@/features/invoices/pages/InvoicePage")).InvoicePage }),
+                  },
+                  {
+                    path: PATHS.clients,
+                    handle: { title: "Clients" },
+                    lazy: async () => ({ Component: (await import("@/features/clients/pages/ClientsPage")).ClientsPage }),
+                  },
+                  {
+                    path: PATHS.transactions,
+                    handle: { title: "Transactions" },
+                    lazy: async () => ({ Component: (await import("@/features/transactions/pages/TransactionsPage")).TransactionsPage }),
+                  },
+                  {
                     path: PATHS.settingsGeneral,
                     handle: { title: "Settings" },
                     lazy: async () => ({ Component: (await import("@/features/organizations/pages/GeneralSettingsPage")).GeneralSettingsPage }),

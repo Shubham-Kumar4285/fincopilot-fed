@@ -8,6 +8,7 @@ import {
   MessageSquare,
   ReceiptText,
   Settings,
+  Users,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -24,8 +25,6 @@ import { Avatar } from "@/shared/ui/Avatar";
 import { SoonBadge } from "@/shared/ui/SoonBadge";
 
 const SOON_ITEMS = [
-  { icon: ReceiptText, label: "Invoices" },
-  { icon: CircleDollarSign, label: "Transactions" },
   { icon: BarChart3, label: "Reports" },
   { icon: MessageSquare, label: "Chat" },
 ] as const;
@@ -114,6 +113,15 @@ export function AppShell() {
           </NavLink>
           <NavLink to={PATHS.documents} className={navClass} onClick={closeDrawer}>
             <FileText size={16} aria-hidden /> Documents
+          </NavLink>
+          <NavLink to={PATHS.invoices} className={navClass} onClick={closeDrawer}>
+            <ReceiptText size={16} aria-hidden /> Invoices
+          </NavLink>
+          <NavLink to={PATHS.clients} className={navClass} onClick={closeDrawer}>
+            <Users size={16} aria-hidden /> Clients
+          </NavLink>
+          <NavLink to={PATHS.transactions} className={navClass} onClick={closeDrawer}>
+            <CircleDollarSign size={16} aria-hidden /> Transactions
           </NavLink>
           {SOON_ITEMS.map(({ icon: Icon, label }) => (
             <span key={label} className="flex h-9 items-center gap-2.5 px-2.5 text-[13px] text-slate-400" aria-disabled>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatMoney, MONEY_INPUT, toDecimalString, toMoneyInput } from "./money";
+import { formatMoney, isMoneyInput, MONEY_INPUT, toDecimalString, toMoneyInput } from "./money";
 
 describe("formatMoney", () => {
   it.each([
@@ -45,5 +45,26 @@ describe("amount inputs", () => {
   it("shows API values as they are", () => {
     expect(toMoneyInput("1180.50")).toBe("1180.50");
     expect(toMoneyInput(null)).toBe("");
+  });
+});
+
+describe("isMoneyInput", () => {
+  it("accepts typed amounts that fit Numeric(14, 2)", () => {
+    expect(isMoneyInput("₹1,180.50")).toBe(true);
+    expect(isMoneyInput("999999999999.99")).toBe(true);
+  });
+
+  it("rejects malformed, sub-paisa and too-large amounts", () => {
+    expect(isMoneyInput("1.234")).toBe(false);
+    expect(isMoneyInput("-5")).toBe(false);
+    expect(isMoneyInput("abc")).toBe(false);
+    expect(isMoneyInput("1000000000000")).toBe(false);
+  });
+});
+
+describe("formatMoney with negative amounts (ledger reversals)", () => {
+  it("puts the sign before the symbol", () => {
+    expect(formatMoney("-1250.50")).toBe("-₹1,250.50");
+    expect(formatMoney("-4719.9", "USD")).toBe("-$4,719.90");
   });
 });

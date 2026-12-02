@@ -7,6 +7,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { transactionsKeys } from "@/features/transactions";
 import { api } from "@/shared/api/client";
 import type { Schema } from "@/shared/api/types";
 import { toDecimalString, toMoneyInput } from "@/shared/lib/money";
@@ -176,7 +177,15 @@ export function useUpdateExtractionMutation() {
 
 export function useConfirmDocumentMutation() {
   const store = useStoreDocument();
-  return useMutation({ mutationFn: confirmDocument, onSuccess: store });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: confirmDocument,
+    onSuccess: (doc) => {
+      store(doc);
+      // A confirmed document is posted to the ledger as an expense.
+      void queryClient.invalidateQueries({ queryKey: transactionsKeys.all });
+    },
+  });
 }
 
 export function useReprocessDocumentMutation() {

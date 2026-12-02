@@ -39,6 +39,16 @@ export function formatMoney(value: string | null | undefined, currency = "INR"):
 export const MONEY_INPUT = /^\s*₹?\s*[\d,]*\d(\.\d{1,2})?\s*$/;
 
 /**
+ * Valid amount-field text that also fits the API's Numeric(14, 2) columns (≤ 12 whole digits):
+ * "₹1,180.50" → true, "1.234" → false, "1234567890123" → false.
+ */
+export function isMoneyInput(value: string): boolean {
+  if (!MONEY_INPUT.test(value)) return false;
+  const whole = value.replace(/[₹,\s]/g, "").split(".")[0] ?? "";
+  return whole.length <= 12;
+}
+
+/**
  * Amount-field text → the API's decimal string: "₹ 1,180.5" → "1180.50", "" → null.
  * Call only after MONEY_INPUT matched (the form schema does that).
  */
